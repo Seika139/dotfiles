@@ -3,10 +3,10 @@
   const STATE_KEY = "__adOverlayUnlockState__", MARKER = "data-ad-overlay-unlock-hidden", ROOT_MARKER = "data-ad-overlay-unlock-root";
   const SIGNAL = /(?:^|[-_\s/.:])(?:ad|ads|advert(?:isement|ising)?|sponsor(?:ed)?|promo(?:tional)?|interstitial|paywall)(?:$|[-_\s/.:])|広告|スポンサー|プロモーション/i;
   const VETO = /(?:login|sign[ -]?in|auth|account|password|checkout|payment|purchase|billing|card|verify|captcha|consent|cookie|privacy|ログイン|認証|パスワード|決済|支払|購入|クッキー)/i;
-  const MAX_HIDDEN = 12, MAX_QUEUED_NODES = 80, MAX_SCANNED_ELEMENTS = 2_400, INITIAL_CHUNK_SIZE = 80, DEBOUNCE_MS = 120, MONITOR_MS = 8_000;
+  const MAX_HIDDEN = 40, MAX_QUEUED_NODES = 80, MAX_SCANNED_ELEMENTS = 2_400, INITIAL_CHUNK_SIZE = 80, DEBOUNCE_MS = 120, MONITOR_MS = 8_000;
   if (window.top !== window) return;
   const previous = window[STATE_KEY];
-  if (previous) { restore(previous); delete window[STATE_KEY]; return; }
+  if (previous) { restore(previous); delete window[STATE_KEY]; return "off"; }
   const state = { active: true, changes: [], roots: [], observer: null, queue: new Set(), debounceTimer: 0, animationFrame: 0, initialFrame: 0, scrollFrame: 0, expiryTimer: 0, hiddenCount: 0, initialScannedCount: 0, mutationScannedCount: 0, fixedScrollCompensated: false };
   window[STATE_KEY] = state;
   startInitialScan();
@@ -52,7 +52,7 @@
       }
       scheduleFlush();
     });
-    state.observer.observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ["class", "style", "hidden", "open", "aria-modal", "aria-hidden", "role", "id", "src", "data-anchor-status", "data-anchor-shown", "data-ad-status"] });
+    state.observer.observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ["class", "style", "hidden", "open", "aria-modal", "aria-hidden", "role", "id", "src", "data-anchor-status", "data-anchor-shown", "data-ad-status", "data-google-query-id"] });
     state.expiryTimer = setTimeout(() => stop(state), MONITOR_MS);
     addEventListener("pagehide", () => stop(state), { once: true });
   }
@@ -101,7 +101,9 @@
   function consider(element) {
     // AdSense anchors are intentionally handled separately: their small fixed
     // banner does not imply that the document's scrolling has been locked.
-    if (isGoogleAdSenseAnchorAd(element)) { hide(element); return; }
+    if (isGoogleAdSenseAnchorAd(element) || isFixedEdgeAdBar(element)) { hide(element); return; }
+    const adTarget = inlineAdTarget(element);
+    if (adTarget) { hide(adTarget); return; }
     if (isOverlayCandidate(element)) { hide(element); unlockRoots(); }
   }
   function protectedEvidence(element, includeText) {
@@ -130,6 +132,31 @@
     const zIndex = Number.parseInt(style.zIndex, 10);
     const rect = element.getBoundingClientRect();
     return anchoredToEdge && Number.isFinite(zIndex) && zIndex >= 1_000 && rect.width > 0 && rect.height > 0;
+  }
+  // 画面端に固定された広告バー (GPT / AdSense / Geniee / AnyMind の iframe やスロットを内包するもの)。
+  // shortcut: 広告判定はネットワークの DOM 印のみ、未知のネットワークは SIGNAL 経由の全画面判定に任せる。
+  const AD_MARKER = "[data-google-query-id], [id^='div-gpt-ad'], ins.adsbygoogle, iframe[id^='google_ads_iframe'], iframe[src*='googlesyndication.com'], iframe[src*='doubleclick.net'], iframe[src*='gsspcln.jp'], iframe[src*='anymind360.com']";
+  // 記事中の広告枠 (GPT / AdSense) と、浮動する instream 動画広告 (`gc-instream-*`) を隠す。
+  // shortcut: 動画広告は固定配置の祖先、なければ最上位の `InstreamDom_` 要素を隠す。他社の動画広告は未対応。
+  const INSTREAM = "[data-gc-test-id^='gc-instream'], [class*='InstreamDom_']";
+  function inlineAdTarget(element) {
+    if (!(element instanceof HTMLElement) || element.hasAttribute(MARKER) || element.closest(`[${MARKER}]`)) return null;
+    if (element.matches("[data-google-query-id], [id^='div-gpt-ad'], ins.adsbygoogle")) return element;
+    if (!element.matches(INSTREAM)) return null;
+    let target = element;
+    for (let current = element.parentElement; current && current !== document.body && current !== document.documentElement; current = current.parentElement) {
+      if (getComputedStyle(current).position === "fixed") return current;
+      if (current.matches(INSTREAM)) target = current;
+    }
+    return target;
+  }
+  function isFixedEdgeAdBar(element) {
+    if (!(element instanceof HTMLElement) || element.hasAttribute(MARKER) || element.closest(`[${MARKER}]`) || !element.querySelector(AD_MARKER) && !element.matches(AD_MARKER)) return false;
+    const style = getComputedStyle(element);
+    if (style.position !== "fixed" || style.display === "none" || style.visibility === "hidden" || (style.top === "auto" && style.bottom === "auto")) return false;
+    const rect = element.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0 || rect.height > Math.min(400, innerHeight * 0.4)) return false;
+    return !VETO.test(protectedEvidence(element, false)) && !element.querySelector("form, input, nav, header");
   }
   function coversViewport(rect) {
     const coveredWidth = Math.max(0, Math.min(rect.right, innerWidth) - Math.max(rect.left, 0));
@@ -193,4 +220,5 @@
       setManagedProperties(root, changes, state.roots); root.setAttribute(ROOT_MARKER, "");
     }
   }
+  return "on"; // background.js がバッジ表示に使う
 })();

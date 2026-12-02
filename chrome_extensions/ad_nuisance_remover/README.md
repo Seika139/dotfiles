@@ -4,7 +4,7 @@
 
 ## アイコン
 
-赤い停止標識と斜線で広告表示を抑え、開いたターコイズ色の南京錠で操作制限の解除を表現しています。`icons/` には Chrome 用の 16、32、48、128 px PNG と、再生成用の高解像度原本を含めています。
+通常時は、オレンジの広告枠が入ったブラウザ窓のアイコンです。広告を非表示にしている間は、その上に赤い斜線を重ねたアイコンに切り替わります。16 px でも判別できるよう、細部を省いた形にしています。`icons/` には Chrome 用の 16、32、48、128 px PNG（`icon-*` と `hidden-*`）と、再生成用の `make_icons.py`（Pillow が必要）を含めています。
 
 ## インストール
 
@@ -20,7 +20,9 @@
 
 ## 動作
 
-アイコンクリック時だけ、現在の最上位ページを調べます。画面の大部分を覆い、実際に画面上の点を遮っている固定・絶対・sticky 要素を候補にし、属性、URL、または表示文に広告・スポンサー・プロモーション・インタースティシャル・paywall などの根拠がある場合だけ非表示にします。Google Funding Choices の広告視聴ゲート（`fc-message-root` 内の `fc-monetization-dialog-container`／`fc-dialog-overlay` と `.fc-rewarded-ad-button` の組み合わせ）と、全画面サイズの Google AdSense vignette／rewarded 広告（`adsbygoogle-noablate` の `data-vignette-loaded`／`data-slotcar-rewarded`）は、固有の DOM 印と画面占有条件の両方を満たす場合に限り、広告ダイアログとして処理します。さらに、`ins.adsbygoogle.adsbygoogle-noablate` が `data-anchor-status="displayed"` と `data-anchor-shown="true"` を持ち、画面上端または下端に固定され、高い `z-index` で表示されている Google AdSense アンカー広告も非表示にします。このアンカー広告だけを隠した場合は、スクロールロックの根拠ではないため `html` と `body` のスタイルを変更しません。全画面候補を隠したときだけ、`html` と `body` の明確な `overflow`、`touch-action`、固定位置によるロックを限定的に解除します。固定位置の負の `top` は現在のスクロール位置へ補正します。操作後は最大 8 秒間だけ、追加・属性変更による広告の再挿入を監視します。
+アイコンクリック時だけ、現在の最上位ページを調べます。画面の大部分を覆い、実際に画面上の点を遮っている固定・絶対・sticky 要素を候補にし、属性、URL、または表示文に広告・スポンサー・プロモーション・インタースティシャル・paywall などの根拠がある場合だけ非表示にします。Google Funding Choices の広告視聴ゲート（`fc-message-root` 内の `fc-monetization-dialog-container`／`fc-dialog-overlay` と `.fc-rewarded-ad-button` の組み合わせ）と、全画面サイズの Google AdSense vignette／rewarded 広告（`adsbygoogle-noablate` の `data-vignette-loaded`／`data-slotcar-rewarded`）は、固有の DOM 印と画面占有条件の両方を満たす場合に限り、広告ダイアログとして処理します。さらに、`ins.adsbygoogle.adsbygoogle-noablate` が `data-anchor-status="displayed"` と `data-anchor-shown="true"` を持ち、画面上端または下端に固定され、高い `z-index` で表示されている Google AdSense アンカー広告も非表示にします。同様に、画面上端または下端に固定され、高さが画面の 40% かつ 400px 以下で、Google Publisher Tag（`data-google-query-id`、`div-gpt-ad`、`google_ads_iframe`）・AdSense・Geniee（`gsspcln.jp`）・AnyMind（`anymind360.com`）の広告枠や iframe を含む固定バー（kinmaweb.jp の `PC_overlay` など）も非表示にします（フォーム・入力欄・`nav`・`header` を含むものは除外）。また、画面に固定されていない記事中の広告枠（`data-google-query-id`、`div-gpt-ad`、`ins.adsbygoogle`）と、浮動する instream 動画広告（`data-gc-test-id` が `gc-instream` で始まる要素、または `InstreamDom_` を含む class）も、その要素（動画広告は固定配置の祖先）を非表示にします。これらの広告だけを隠した場合は、スクロールロックの根拠ではないため `html` と `body` のスタイルを変更しません。全画面候補を隠したときだけ、`html` と `body` の明確な `overflow`、`touch-action`、固定位置によるロックを限定的に解除します。固定位置の負の `top` は現在のスクロール位置へ補正します。操作後は最大 8 秒間だけ、追加・属性変更による広告の再挿入を監視します。
+
+広告を非表示にしているタブでは、アイコンが赤い斜線入り（`icons/hidden-*.png`）に変わり、ツールチップも「広告を非表示中（クリックで復元）」に変わります。斜線が無い通常のアイコン（`icons/icon-*.png`）なら復元済み（または未実行）です。
 
 同じページでアイコンをもう一度クリックすると、拡張機能が変更した各 inline style プロパティだけを元に戻します。拡張機能が設定した値と異なる変更は復元時に保持しますが、ページやユーザーが同じプロパティを同じ値へ変更した競合は区別できず、元の値へ戻る場合があります。復元時にスクロール位置を開始位置へ戻すことはありません。ページを再読み込みした場合も、ページ側の元の状態に戻ります。
 
