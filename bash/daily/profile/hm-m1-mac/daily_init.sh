@@ -6,7 +6,7 @@ emphasize_line() {
 
 MISE_UPGRADE_STATUS=0
 emphasize_line "mise profile tools"
-(cd "$HOME" && mise upgrade node pnpm 'npm:@openai/codex') || MISE_UPGRADE_STATUS=$?
+(cd "$HOME/dotfiles/mise" && mise run dot-upgrade && mise lock --upgrade) || MISE_UPGRADE_STATUS=$?
 
 emphasize_line "apm"
 apm self-update
