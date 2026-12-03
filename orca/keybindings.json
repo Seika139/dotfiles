@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "keybindings": {},
+  "platforms": {
+    "darwin": {
+      "app.settings": ["Mod+Comma"],
+      "tab.newAgent.antigravity": ["Mod+Shift+G"],
+      "tab.newAgent.claude": ["Mod+Shift+C"],
+      "tab.newAgent.codex": ["Mod+Shift+X"],
+      "tab.newAgent.copilot": ["Mod+Shift+P"],
+      "tab.newBrowserSplitRight": [],
+      "sidebar.right.toggle": ["Mod+L", "Mod+Alt+B"]
+    },
+    "linux": {},
+    "win32": {
+      "app.settings": ["Mod+Comma"],
+      "sidebar.right.toggle": ["Mod+L", "Mod+Alt+B"],
+      "tab.newAgent.codex": ["Mod+Shift+X"],
+      "tab.newAgent.claude": ["Mod+Shift+C"],
+      "tab.newAgent.antigravity": ["Mod+Shift+G"],
+      "tab.newAgent.copilot": ["Mod+Shift+P"],
+      "tab.rename": ["Alt+Shift+T"],
+      "workspace.openBoard": ["Alt+S"]
+    }
+  },
+  "migrations": {
+    "legacySettings": "done"
+  }
+}
