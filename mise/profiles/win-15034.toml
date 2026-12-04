@@ -1,5 +1,6 @@
 [settings]
 auto_update = true
+minimum_release_age_excludes = ["npm:@openai/codex", "npm:@github/copilot"]
 
 [tools]
 amazon-ecr-credential-helper = "0.12.0"
