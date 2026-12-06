@@ -19,7 +19,7 @@ minimum_release_age_excludes = ["npm:@kilocode/cli", "npm:@openai/codex", "openc
 "pypi:streamlink" = { version = "8.6.3", python = "3.14" }
 "pypi:yamllint" = { version = "1.38.0", python = "3.14" }
 "pypi:yt-dlp" = { version = "2026.10.26", python = "3.14" }
-agy = "1.5.14"
+agy = "1.5.20"
 bat = "0.26.1"
 bats = "1.14.0"
 betterleaks = "1.10.1"
