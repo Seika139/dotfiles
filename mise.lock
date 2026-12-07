@@ -173,7 +173,7 @@ provenance = "github-attestations"
 version = "4.7.0"
 backend = "pypi:pre-commit"
 specifiers = ["4.7.0"]
-uv = { path = ".mise/locks/pypi-pre-commit/4.7.0~a14ea6db", digest = "sha256:df67a03fcbc4ddc8c92a5034151c66e7e1dc9f87ed4b7a62a2362bd46f7a4711" }
+uv = { path = ".mise/locks/pypi-pre-commit/4.7.0~a14ea6db", digest = "sha256:1e5698046103a7ae67aae637e6eca7b52d7db9ed4b302f5b0b7894e7fdebe683" }
 
 [tools."pypi:pre-commit".options]
 python = "3.14"
