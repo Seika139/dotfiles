@@ -20,6 +20,7 @@ foxundermoon.shell-format
 github.vscode-github-actions
 github.vscode-pull-request-github
 golang.go
+hashicorp.terraform
 hbenl.vscode-test-explorer
 hediet.vscode-drawio
 ics.japanese-proofreading
