@@ -239,6 +239,10 @@ append_to_unique_sorted_file() (
 
   local -a sort_options=(-u)
   case "${1:-}" in
+  -h | --help)
+    echo "Usage: append_to_unique_sorted_file [-f|--ignore-case] <file> [values...]"
+    return 0
+    ;;
   -f | --ignore-case)
     sort_options+=(-f)
     shift
