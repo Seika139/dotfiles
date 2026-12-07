@@ -121,9 +121,6 @@ files_to_link=(
   ".bash_logout"
   ".bash_profile"
   ".gitconfig"
-  ".gitignore_global"
-  ".gitmessage"
-  ".tmux.conf"
 )
 
 echo -e "\033[01;37m以下のファイルのシンボリックリンクを作成します。\033[0m"

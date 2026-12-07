@@ -31,7 +31,7 @@ shell は bash を使用してください。
 
 このリポジトリをクローンします。
 
-install.sh を実行してホームディレクトリにシンボリックリンクを作成します。
+リポジトリのルートで `install.sh` を実行し、ホームディレクトリにシンボリックリンクを作成します。
 
 ```bash
 source install.sh
@@ -40,6 +40,9 @@ bash install.sh
 ```
 
 これによってシェルを起動した時に、 このプロジェクト内で設定した bash_profile や bashrc が読み込まれるようになります。
+
+同じディレクトリで、mise のプロジェクト設定が未信頼の場合は `mise.toml` の内容を確認してから `mise trust mise.toml` を実行してください。
+続けて `mise bootstrap` を実行し、`~/.gitmessage`、`~/.gitignore_global`、`~/.tmux.conf` を配置します。
 
 ## uninstall
 
@@ -74,6 +77,7 @@ normalize_ps1 # 普通にする(gitによるファイル差分を表示する)
 | `codex/`                | Codex CLI 設定（プロファイル別）       | All     |
 | `gemini/`               | Gemini CLI カスタムスラッシュコマンド  | All     |
 | `vscode-settings/`      | VS Code / Cursor の設定・拡張機能管理  | All     |
+| `orca/`                 | Orca のキーボードショートカット管理    | All     |
 | `scoop/`                | Scoop パッケージ管理                   | Windows |
 | `winget/`               | winget パッケージ管理                  | Windows |
 | `docker/`               | Docker 環境管理                        | All     |
@@ -130,6 +134,10 @@ VS Code と Cursor について
 - vscode_extensions.txt / cursor_extensions.txt
 
 を管理する。拡張機能以外は両方の設定が同期されるようになっている。
+
+### Orca の設定
+
+Orca のキーボードショートカットは、各マシンで [Orca の設定手順](orca/README.md) に沿って適用します。
 
 ### Docker
 
