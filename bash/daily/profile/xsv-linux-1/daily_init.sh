@@ -201,6 +201,9 @@ emphasize_line() {
   printf "%b%s%b\n" "\\033[38;5;214m" "=== $1 ===" "\\033[0m"
 }
 
+emphasize_line "mise"
+mise self-update
+
 emphasize_line "beads (bd)"
 update_bd
 
