@@ -10,4 +10,6 @@ if ! git config --global --includes --get-regexp '^secrets\.(patterns|providers)
   exit 1
 fi
 
+export PATH="$HOME/.local/share/mise/shims:$PATH"
+
 exec git secrets --scan --cached --

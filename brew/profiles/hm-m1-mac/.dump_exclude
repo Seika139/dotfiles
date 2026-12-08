@@ -1,3 +1,4 @@
 # brew bundle dump から除外するエントリ
 # mise で管理しているため brew の明示管理から除外
 brew "node"
+brew "fzf"

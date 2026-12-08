@@ -1,7 +1,13 @@
 [settings]
 minimum_release_age = "7d"
 
+[bootstrap.packages]
+"apt:tmux" = "latest"
+
 [dotfiles]
+"dotfiles-tools" = { source = "mise/conf.d/dotfiles-tools.toml", mode = "symlink", variants = [{ default = true, target = "{{ mise_config_dir }}/conf.d/dotfiles-tools.toml" }] }
+"~/.bash_logout" = { source = ".bash_logout", mode = "symlink" }
+"~/.config/rumdl/rumdl.toml" = { source = "vscode-settings/extension-config/.rumdl.toml", mode = "symlink" }
 "~/.gitmessage" = { source = ".gitmessage", mode = "symlink" }
 "~/.gitignore_global" = { source = ".gitignore_global", mode = "symlink" }
 "~/.tmux.conf" = { source = ".tmux.conf", mode = "symlink" }

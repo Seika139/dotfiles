@@ -11,15 +11,8 @@
       "Info": "",
       "Name": "apm",
       "Source": "main",
-      "Updated": "2026-10-23T10:36:13.5529021+09:00",
-      "Version": "0.35.0"
-    },
-    {
-      "Info": "",
-      "Name": "bat",
-      "Source": "main",
-      "Updated": "2026-01-23T11:04:10.1236925+09:00",
-      "Version": "0.26.1"
+      "Updated": "2026-12-03T11:00:09.1665498+09:00",
+      "Version": "0.39.4"
     },
     {
       "Info": "",
@@ -46,36 +39,15 @@
       "Info": "",
       "Name": "dust",
       "Source": "main",
-      "Updated": "2026-11-02T12:55:30.108666+09:00",
-      "Version": "1.2.7"
-    },
-    {
-      "Info": "",
-      "Name": "eza",
-      "Source": "main",
-      "Updated": "2026-07-10T10:44:57.8958171+09:00",
-      "Version": "0.23.5"
-    },
-    {
-      "Info": "",
-      "Name": "fd",
-      "Source": "main",
-      "Updated": "2026-11-09T10:41:28.3747339+09:00",
-      "Version": "10.5.2"
-    },
-    {
-      "Info": "",
-      "Name": "fzf",
-      "Source": "main",
-      "Updated": "2026-11-09T10:41:29.7671435+09:00",
-      "Version": "0.75.0"
+      "Updated": "2026-11-26T11:06:09.7090884+09:00",
+      "Version": "1.2.8"
     },
     {
       "Info": "",
       "Name": "gh",
       "Source": "main",
-      "Updated": "2026-10-27T16:11:03.4563446+09:00",
-      "Version": "2.103.3"
+      "Updated": "2026-12-04T11:11:20.1507314+09:00",
+      "Version": "2.106.1"
     },
     {
       "Info": "",
@@ -107,17 +79,10 @@
     },
     {
       "Info": "",
-      "Name": "ripgrep",
-      "Source": "main",
-      "Updated": "2026-07-16T11:09:51.9673561+09:00",
-      "Version": "15.2.0"
-    },
-    {
-      "Info": "",
       "Name": "shellcheck",
       "Source": "main",
-      "Updated": "2026-03-31T15:01:12.877539+09:00",
-      "Version": "0.11.0"
+      "Updated": "2026-12-04T11:11:21.6475758+09:00",
+      "Version": "0.12.0"
     },
     {
       "Info": "",
@@ -130,23 +95,22 @@
       "Info": "",
       "Name": "zoxide",
       "Source": "main",
-      "Updated": "2026-07-07T12:37:11.8949173+09:00",
-      "Version": "0.10.0"
+      "Updated": "2026-12-04T11:11:22.6978937+09:00",
+      "Version": "0.11.0"
     }
   ],
   "buckets": [
     {
-      "Manifests": 1711,
+      "Manifests": 1742,
       "Name": "main",
       "Source": "https://github.com/ScoopInstaller/Main.git",
-      "Updated": "2026-11-10T09:40:47+09:00"
+      "Updated": "2026-12-08T09:42:33+09:00"
     },
     {
-      "Manifests": 2464,
+      "Manifests": 2482,
       "Name": "extras",
       "Source": "https://github.com/ScoopInstaller/Extras",
-      "Updated": "2026-11-10T10:42:40+09:00"
+      "Updated": "2026-12-08T09:41:44+09:00"
     }
   ]
 }
-

@@ -3,4 +3,3 @@
 [tools]
 "npm:@kilocode/cli" = "latest"
 dust = "1.2.7"
-tombi = "1.11.2"

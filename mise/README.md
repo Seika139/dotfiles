@@ -12,6 +12,18 @@ dotfiles 全体で使う mise の設定、タスク、補助スクリプトを�
 
 リポジトリ直下の `mise.toml` は、dotfiles リポジトリ自身の開発用ツールとタスク(`dot-init`、`dot-upgrade`、`install-git-secrets`)を定義します。`mise/` 配下のファイルはそれとは別で、PC 全体に効くツール定義と、`tasks/` と `scripts/` に置いたタスクの実装を受け持ちます。
 
+## 共通 CLI ツール
+
+`mise/conf.d/dotfiles-tools.toml` は bat 0.26.1、fd 10.5.2、fzf 0.75.0、ripgrep 16.0.0、eza 0.23.5 を macOS、Linux、Windows 共通で指定します。fzf は従来の Windows Scoop プロファイルに合わせています。Windows の bat は従来の Scoop 版 0.27.0 から 0.26.1 になります。
+
+`install.sh` の後にリポジトリで `mise bootstrap` を実行すると、共通設定が mise の設定ディレクトリの `conf.d/dotfiles-tools.toml` にシンボリックリンクされます。配置先の variants に対応する mise 2026.12.4 以上を使用してください（2026.9.1 では配置されません）。既存のユーザー設定で同じツールを指定している場合は、その優先順位を `mise config ls` で確認してください。
+
+リポジトリ内での `mise bootstrap` や `mise install` では、ルートの開発ツールに `mise.lock`、`mise/conf.d/dotfiles-tools.toml` のツールに `mise/mise.lock` がそれぞれ対応します。リポジトリ外での再インストールでは、シンボリックリンクされた共通設定のバージョン指定が有効になり、存在する場合は利用者の mise 設定ディレクトリの `mise.lock` が global lock として使われます。プロジェクト lock は global lock に自動でコピー・同期されません。グローバル設定で lock の厳格検証を使う場合は、各自のグローバル lock を `mise lock --global` で管理してください。
+
+mise 2026.12.4 の registry は macOS の eza 短縮名を vfox に解決し、cargo-quickinstall の成果物を取得します。リポジトリの lock も vfox を記録します。Linux では通常 aqua が選ばれますが、lock が vfox を指定すると記録済み backend が使われます。各環境の global lock と backend を確認してください。
+
+シェルで `mise activate` を設定するか、mise の shims を PATH の旧 `~/.local/bin` や Scoop より前に置くと、以前のリンクやインストールを残したまま mise 版を選べます。Bash の対話シェルでは `fzf --bash` で補完とキーバインドを有効にします。既存の Brew や Scoop の dump はインストール済みの旧ツールを再び記録することがあるため、出力を確認してください。
+
 ## profiles/
 
 PC ごとに、グローバルへ入れる mise のツールとバージョンを書いた TOML です。バージョンは固定で記載しており、更新は依存関係の更新 PR で行われてきた履歴があります。

@@ -42,7 +42,7 @@ bash install.sh
 これによってシェルを起動した時に、 このプロジェクト内で設定した bash_profile や bashrc が読み込まれるようになります。
 
 同じディレクトリで、mise のプロジェクト設定が未信頼の場合は `mise.toml` の内容を確認してから `mise trust mise.toml` を実行してください。
-続けて `mise bootstrap` を実行し、`~/.gitmessage`、`~/.gitignore_global`、`~/.tmux.conf` を配置します。
+続けて `mise bootstrap` を実行し、`~/.bash_logout`、`~/.config/rumdl/rumdl.toml`、`~/.gitmessage`、`~/.gitignore_global`、`~/.tmux.conf` を配置します。
 
 ## uninstall
 
