@@ -416,11 +416,17 @@ fi
 if command -v git-secrets >/dev/null 2>&1; then
   # -f で既存のフックを強制的に再生成する(冪等)
   git secrets --install -f "${GIT_TEMPLATE_DIR}" >/dev/null
+  # VSCode など GUI 起動の git は mise の PATH を持たず `git secrets` が見つからないため、
+  # フック自身が mise の shims を PATH に足す (shebang の次行に挿入、冪等)
+  for hook in "${GIT_TEMPLATE_DIR}"/hooks/*; do
+    grep -q 'mise/shims' "${hook}" || sed -i.bak '1a\
+export PATH="$HOME/.local/share/mise/shims:$PATH"
+' "${hook}" && rm -f "${hook}.bak"
+  done
   echo_yellow "git-secrets のフックを ${GIT_TEMPLATE_DIR}/hooks/ に設置しました"
 else
   echo_yellow "git-secrets が見つかりません。mise install 後に install.sh を再実行してください"
 fi
-
 unset GIT_TEMPLATE_DIR CURRENT_TEMPLATE_DIR
 
 #-------------------------------------
