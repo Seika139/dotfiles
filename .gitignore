@@ -1,6 +1,7 @@
 .active-profile
 .gitconfig.local
 .gitconfig.second
+.gitconfig.third
 
 # 考え中フォルダ
 ideas/
@@ -43,4 +44,3 @@ __pycache__/
 .cursor/
 
 *.zip
-
