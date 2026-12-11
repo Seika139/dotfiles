@@ -1,7 +1,10 @@
+# 全部のPCで共通してインストールするツール
+
 [tools]
 "aqua:BurntSushi/ripgrep" = "16.0.0"
-eza = "0.23.5"
+"aqua:junegunn/fzf" = "0.75.0"
 "aqua:sharkdp/bat" = "0.26.1"
 "aqua:sharkdp/fd" = "10.5.2"
-"aqua:junegunn/fzf" = "0.75.0"
+dagu = "2.28.1"
+eza = "0.23.5"
 tombi = "1.11.2"

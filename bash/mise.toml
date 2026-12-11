@@ -11,3 +11,14 @@ else
   printf "%s\n" "shellcheck がありません"
 fi
 '''
+
+[tasks.test]
+description = "bash/tests のシェルテストを実行します"
+quiet = true
+shell = "bash -c"
+run = '''
+for t in tests/*_test.sh; do
+  printf '%s\n' "== ${t} =="
+  bash "${t}" || exit 1
+done
+'''

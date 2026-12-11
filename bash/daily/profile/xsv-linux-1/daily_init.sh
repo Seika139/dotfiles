@@ -20,8 +20,9 @@ update_bd() {
 
   # GitHub API はレート制限があるため token があれば添える（任意）。
   local -a curl_auth=()
-  if [ -n "${GITHUB_TOKEN:-}" ]; then
-    curl_auth=(-H "Authorization: Bearer ${GITHUB_TOKEN}")
+  local gh_token="${GITHUB_TOKEN:-$(gh auth token 2>/dev/null)}"
+  if [ -n "${gh_token}" ]; then
+    curl_auth=(-H "Authorization: Bearer ${gh_token}")
   fi
 
   # 最新リリースの tag を取得する。

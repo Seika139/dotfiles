@@ -90,3 +90,12 @@ jobs:
           shellcheck -x -P SCRIPTDIR ./install.sh ./unlink.sh ./.bash_logout ./bash/.bash_profile ./bash/.bashenv ./bash/.bashrc
           # bash ディレクトリ以下のすべての .sh, .bash ファイルを再帰的にチェックする
           find ./bash ./claude ./codex ./gemini -type f \( -name "*.sh" -o -name "*.bash" \) -exec shellcheck -x -P SCRIPTDIR {} +
+
+  unlink-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      # mise.toml の [dotfiles] が作るリンクを unlink.sh がすべて削除できるかを確認する
+      - name: Run unlink test
+        run: bash bash/tests/unlink_test.sh

@@ -70,6 +70,7 @@ cowork
 CROSSSLOT
 cutover
 Cysharp
+dagu
 datapoints
 dateutil
 davidanson
@@ -348,6 +349,7 @@ selectinload
 semgrep
 senko
 Sercuit
+seriph
 sessionmaker
 setuptools
 setw
