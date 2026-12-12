@@ -142,6 +142,41 @@ url = "https://github.com/sharkdp/fd/releases/download/v10.5.2/fd-v10.5.2-x86_64
 url_api = "https://api.github.com/repos/sharkdp/fd/releases/assets/719974267"
 provenance = "github-attestations"
 
+[[tools.dagu]]
+version = "2.28.1"
+backend = "packslip:github.com/dagucloud/dagu"
+specifiers = ["2.28.1"]
+
+[tools.dagu."platforms.linux-arm64"]
+checksum = "sha256:b30a8278d746eebdc897bb8a30e31e0da72ba3e55747d024f3fe40fddaa32167"
+url = "https://github.com/dagucloud/dagu/releases/download/v2.28.1/dagu_2.28.1_linux_arm64.tar.gz"
+signer = "sigstore-oidc:https://github.com/dagucloud/dagu/.github/workflows/release.yaml"
+repository_ids = { repository = "484434975" }
+
+[tools.dagu."platforms.linux-x64"]
+checksum = "sha256:f7139a4144a5f5c1691f1490096480fca8abc0cf8b45827ac04ab8935a7365de"
+url = "https://github.com/dagucloud/dagu/releases/download/v2.28.1/dagu_2.28.1_linux_amd64.tar.gz"
+signer = "sigstore-oidc:https://github.com/dagucloud/dagu/.github/workflows/release.yaml"
+repository_ids = { repository = "484434975" }
+
+[tools.dagu."platforms.macos-arm64"]
+checksum = "sha256:25ed2ed4fcb473dad8360d991e0f0c13db1630d7c14c68f205270263034dfc3f"
+url = "https://github.com/dagucloud/dagu/releases/download/v2.28.1/dagu_2.28.1_darwin_arm64.tar.gz"
+signer = "sigstore-oidc:https://github.com/dagucloud/dagu/.github/workflows/release.yaml"
+repository_ids = { repository = "484434975" }
+
+[tools.dagu."platforms.macos-x64"]
+checksum = "sha256:edfa26a91852ee4255a59f90da22de03d47f24f796022185758767cfe60a04df"
+url = "https://github.com/dagucloud/dagu/releases/download/v2.28.1/dagu_2.28.1_darwin_amd64.tar.gz"
+signer = "sigstore-oidc:https://github.com/dagucloud/dagu/.github/workflows/release.yaml"
+repository_ids = { repository = "484434975" }
+
+[tools.dagu."platforms.windows-x64"]
+checksum = "sha256:8b1ae7a0c2059188ce462a196ff3073b3f6bce17168035c0498f60fdcdb2cceb"
+url = "https://github.com/dagucloud/dagu/releases/download/v2.28.1/dagu_2.28.1_windows_amd64.tar.gz"
+signer = "sigstore-oidc:https://github.com/dagucloud/dagu/.github/workflows/release.yaml"
+repository_ids = { repository = "484434975" }
+
 [[tools.eza]]
 version = "0.23.5"
 backend = "vfox:eza"
