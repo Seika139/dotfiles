@@ -1,5 +1,8 @@
 # xsv-linux-1 は Node.js CLI を pnpm で管理する既存運用を維持する。
 
+[settings]
+minimum_release_age_excludes = ["npm:@kilocode/cli"]
+
 [tools]
 "npm:@kilocode/cli" = "latest"
 dust = "1.2.7"
