@@ -5,4 +5,4 @@ minimum_release_age_excludes = ["npm:@kilocode/cli"]
 
 [tools]
 "npm:@kilocode/cli" = "latest"
-dust = "1.2.7"
+dust = "1.2.8"
