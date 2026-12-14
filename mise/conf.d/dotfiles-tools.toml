@@ -6,5 +6,6 @@
 "aqua:sharkdp/bat" = "0.26.1"
 "aqua:sharkdp/fd" = "10.5.2"
 dagu = "2.28.1"
+d2 = "0.10.0"
 eza = "0.23.5"
 tombi = "1.11.2"
