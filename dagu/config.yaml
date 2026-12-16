@@ -1,0 +1,16 @@
+tz: Asia/Tokyo
+host: 127.0.0.1
+port: 8080
+
+auth:
+  mode: builtin
+
+coordinator:
+  enabled: false
+
+paths:
+  dags_dir: '~/dotfiles/dagu/dags'
+  base_config: '~/dotfiles/dagu/base.yaml'
+
+dag_discovery:
+  recursive: true
