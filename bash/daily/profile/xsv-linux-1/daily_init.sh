@@ -203,7 +203,7 @@ emphasize_line() {
 }
 
 emphasize_line "mise"
-mise self-update
+mise self-update --yes
 
 emphasize_line "beads (bd)"
 update_bd
