@@ -26,18 +26,23 @@ run_powershell() {
   powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "$script_path"
 }
 
-run_linux() {
-  lsblk -e 7 -o NAME,MODEL,SIZE,ROTA,TRAN,TYPE,MOUNTPOINT
-  echo "ROTA: 0 = 非回転式（SSD など）、1 = 回転式（HDD など）。仮想ディスクや一部の USB 機器では正しく判別できない。"
-}
-
 run_macos() {
-  local disk
+  local disk device
   for disk in $(diskutil list physical | awk '/^\/dev\//{print $1}'); do
     diskutil info "$disk" | grep -E 'Device / Media Name|Solid State|Protocol' || true
     diskutil list "$disk"
+    # APFS のボリュームは物理ディスクではなくコンテナ（Container diskN）側に属するため、両方のマウント先を拾う
+    echo "   Mount points:"
+    for device in "$disk" $(diskutil list "$disk" | awk '{ for (i = 1; i < NF; i++) if ($i == "Container") print "/dev/" $(i + 1) }'); do
+      mount | grep "^${device}s[0-9]" | sed 's/^/   /' || true
+    done
   done
   echo "Solid State: Yes = SSD、No = HDD。機器によってはこの項目が表示されない。"
+}
+
+run_linux() {
+  lsblk -e 7 -o NAME,MODEL,SIZE,ROTA,TRAN,TYPE,MOUNTPOINT
+  echo "ROTA: 0 = 非回転式（SSD など）、1 = 回転式（HDD など）。仮想ディスクや一部の USB 機器では正しく判別できない。"
 }
 
 if uses_powershell; then
