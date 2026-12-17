@@ -20,12 +20,8 @@ SUBCOMMANDS=(
   $'start\tDagu をバックグラウンド起動する'
   $'stop\t稼働中の Dagu を停止する'
 )
-SUBCOMMAND_NAMES=()
-for subcommand_entry in "${SUBCOMMANDS[@]}"; do
-  SUBCOMMAND_NAMES+=("${subcommand_entry%%$'\t'*}")
-done
 
-subcommand=$(subcommand_or_fail "${usage_subcommand:-}" "${SUBCOMMAND_NAMES[@]}") || exit 1
+subcommand=$(subcommand_or_fail "${usage_subcommand:-}" "${SUBCOMMANDS[@]}") || exit 1
 
 is_windows() {
   case "${OSTYPE:-}" in
