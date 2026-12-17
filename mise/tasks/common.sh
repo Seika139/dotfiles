@@ -245,8 +245,8 @@ subcommand_or_fail() {
   fi
 
   for choice in "${choices[@]}"; do
-    if [[ "$value" == "$choice" ]]; then
-      printf '%s\n' "$value"
+    if [[ "$choice" == "$value"* ]]; then
+      printf '%s\n' "${choice%%$'\t'*}"
       return 0
     fi
   done
