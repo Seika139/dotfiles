@@ -121,6 +121,10 @@
     const gateRoot = element.closest(".fc-message-root");
     return Boolean(gateRoot?.querySelector(".fc-monetization-dialog-container .fc-rewarded-ad-button")) && !hasProtectedGoogleGateContext(element, gateRoot);
   }
+  // Geniee のインタースティシャル広告。popover として最上位レイヤーに出るため、背後の検索フォームと重なっても通常の保護判定から外す。
+  function isGenieeInterstitial(element) {
+    return element.matches("dialog#gn_interstitial_outer_area") && Boolean(element.querySelector("#geniee_interstitial")) && !element.querySelector("form, input[type='password']");
+  }
   function isGoogleAdSenseFullscreenAd(element) {
     return element.matches("ins.adsbygoogle.adsbygoogle-noablate[data-vignette-loaded], ins.adsbygoogle.adsbygoogle-noablate[data-slotcar-rewarded]");
   }
@@ -136,12 +140,12 @@
   // 画面端に固定された広告バー (GPT / AdSense / Geniee / AnyMind の iframe やスロットを内包するもの)。
   // shortcut: 広告判定はネットワークの DOM 印のみ、未知のネットワークは SIGNAL 経由の全画面判定に任せる。
   const AD_MARKER = "[data-google-query-id], [id^='div-gpt-ad'], ins.adsbygoogle, iframe[id^='google_ads_iframe'], iframe[src*='googlesyndication.com'], iframe[src*='doubleclick.net'], iframe[src*='gsspcln.jp'], iframe[src*='anymind360.com']";
-  // 記事中の広告枠 (GPT / AdSense) と、浮動する instream 動画広告 (`gc-instream-*`) を隠す。
+  // 記事中の広告枠 (GPT / AdSense / Geniee の `data-cptid`) と、浮動する instream 動画広告 (`gc-instream-*`) を隠す。
   // shortcut: 動画広告は固定配置の祖先、なければ最上位の `InstreamDom_` 要素を隠す。他社の動画広告は未対応。
   const INSTREAM = "[data-gc-test-id^='gc-instream'], [class*='InstreamDom_']";
   function inlineAdTarget(element) {
     if (!(element instanceof HTMLElement) || element.hasAttribute(MARKER) || element.closest(`[${MARKER}]`)) return null;
-    if (element.matches("[data-google-query-id], [id^='div-gpt-ad'], ins.adsbygoogle")) return element;
+    if (element.matches("[data-google-query-id], [id^='div-gpt-ad'], ins.adsbygoogle, div[data-cptid]")) return element;
     if (!element.matches(INSTREAM)) return null;
     let target = element;
     for (let current = element.parentElement; current && current !== document.body && current !== document.documentElement; current = current.parentElement) {
@@ -187,7 +191,7 @@
     if (!coversViewport(rect)) return false;
     // Funding Choices embeds a role=dialog advertisement. Its narrowly identified
     // rewarded gate is the sole exception to the general dialog/form safety veto.
-    if (isFundingChoicesRewardedGate(element)) return obstructsViewport(element, rect);
+    if (isFundingChoicesRewardedGate(element) || isGenieeInterstitial(element)) return obstructsViewport(element, rect);
     const evidence = [element.id, element.className, element.getAttribute("aria-label"), element.getAttribute("data-testid"), element.getAttribute("src"), element.getAttribute("href"), element.tagName === "IFRAME" ? element.src : "", (element.innerText || element.textContent || "").slice(0, 600)].filter((value) => typeof value === "string").join(" ");
     return (isGoogleAdSenseFullscreenAd(element) || SIGNAL.test(evidence)) && !VETO.test(evidence) && !hasProtectedUi(element) && obstructsViewport(element, rect);
   }
