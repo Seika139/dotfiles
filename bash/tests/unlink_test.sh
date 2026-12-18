@@ -33,9 +33,22 @@ if [[ ! -L "${TEST_HOME}/${entries[0]%%$'\t'*}" ]]; then
   exit 0
 fi
 
+# パスに dotfiles を含んでいても、このリポジトリの外を指すリンクは削除しない
+OTHER_DIR="$(mktemp -d)"
+trap 'rm -rf "${TEST_HOME}" "${OTHER_DIR}"' EXIT
+mkdir -p "${OTHER_DIR}/dotfiles"
+touch "${OTHER_DIR}/dotfiles/gitconfig"
+ln -s "${OTHER_DIR}/dotfiles/gitconfig" "${TEST_HOME}/.gitconfig"
+
 HOME="${TEST_HOME}" bash "${REPO_ROOT}/unlink.sh" <<<"y" >/dev/null
 
 fail_count=0
+if [[ -L "${TEST_HOME}/.gitconfig" ]]; then
+  printf 'ok リポジトリの外を指す ~/.gitconfig は残っている\n'
+else
+  printf 'FAIL unlink.sh がリポジトリの外を指す ~/.gitconfig を削除しました\n'
+  fail_count=$((fail_count + 1))
+fi
 for entry in "${entries[@]}"; do
   target="${entry%%$'\t'*}"
   if [[ -L "${TEST_HOME}/${target}" ]]; then
@@ -46,5 +59,5 @@ for entry in "${entries[@]}"; do
   fi
 done
 
-printf 'Passed: %d, failed: %d\n' "$((${#entries[@]} - fail_count))" "${fail_count}"
+printf 'Passed: %d, failed: %d\n' "$((${#entries[@]} + 1 - fail_count))" "${fail_count}"
 [[ "${fail_count}" -eq 0 ]]

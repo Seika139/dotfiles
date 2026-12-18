@@ -91,11 +91,22 @@ jobs:
           # bash ディレクトリ以下のすべての .sh, .bash ファイルを再帰的にチェックする
           find ./bash ./claude ./codex ./gemini -type f \( -name "*.sh" -o -name "*.bash" \) -exec shellcheck -x -P SCRIPTDIR {} +
 
-  unlink-test:
+  bash-tests:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
 
-      # mise.toml の [dotfiles] が作るリンクを unlink.sh がすべて削除できるかを確認する
-      - name: Run unlink test
-        run: bash bash/tests/unlink_test.sh
+      # bash/tests/*_test.sh をすべて実行する
+      # 1 つが失敗しても残りを実行し、失敗したテストをすべて報告する
+      - name: Run bash tests
+        run: |
+          status=0
+          for test_file in bash/tests/*_test.sh; do
+            echo "::group::${test_file}"
+            if ! bash "${test_file}"; then
+              echo "::error file=${test_file}::${test_file} が失敗しました"
+              status=1
+            fi
+            echo "::endgroup::"
+          done
+          exit "${status}"

@@ -3,16 +3,41 @@
 # プロンプトの色や表示内容の設定
 # .active-profile の値に応じて配色テーマを切り替える
 
-# Windows の GitBash だと __git_ps1 のせいでプロンプトの表示が遅いので軽くする
+# Windows の GitBash はプロセス起動が遅いので、git を使わず .git/HEAD からブランチ名だけを読んで _bdot_git_ps1 に入れる
+# shortcut: GIT_DIR 指定やベアリポジトリは表示しない。必要になったら git symbolic-ref に戻す
 function light__git_ps1() {
-  local branch_name
-  branch_name="$(git symbolic-ref --short HEAD 2>/dev/null)"
-  if [ -z "$branch_name" ]; then
-    # ブランチ名がなければ Git リポジトリ配下ではないと見なし、何も出力せず中断する
-    exit 0
-  fi
-  echo "[$branch_name]" # 省略版と一目で分かるようにブラケットを使用
+  _bdot_git_ps1=""
+  local dir="$PWD" git_dir="" line=""
+  while [[ -n "$dir" ]]; do
+    if [[ -d "${dir}/.git" ]]; then
+      git_dir="${dir}/.git"
+      break
+    elif [[ -f "${dir}/.git" ]]; then
+      # worktree や submodule では .git が "gitdir: <path>" を書いたファイルになる
+      IFS= read -r line <"${dir}/.git" || [[ -n "$line" ]] || return 0
+      git_dir="${line#gitdir: }"
+      git_dir="${git_dir%$'\r'}"
+      [[ "$git_dir" == /* || "$git_dir" == [A-Za-z]:* ]] || git_dir="${dir}/${git_dir}"
+      break
+    fi
+    dir="${dir%/*}"
+  done
+  [[ -n "$git_dir" && -f "${git_dir}/HEAD" ]] || return 0
+
+  line=""
+  IFS= read -r line <"${git_dir}/HEAD" || [[ -n "$line" ]] || return 0
+  line="${line%$'\r'}"
+  # detached HEAD はブランチ名がないので、従来どおり何も表示しない
+  [[ "$line" == "ref: refs/heads/"* ]] || return 0
+  _bdot_git_ps1="[${line#ref: refs/heads/}]" # 省略版と一目で分かるようにブラケットを使用
 }
+
+# OS は起動中に変わらないので、プロンプトごとにサブシェルを起動しないよう読み込み時に 1 回だけ判定する
+if is_mingw; then
+  _bdot_prompt_is_mingw=1
+else
+  _bdot_prompt_is_mingw=0
+fi
 
 function _bdot_build_ps1() {
   # .active-profile からプロファイル名を読み取る
@@ -75,8 +100,10 @@ function _bdot_build_ps1() {
   local last_part='\[\e[0m\]\n$ '
 
   # shellcheck disable=SC2016
-  if is_mingw; then
-    git_part="${c_git}"'`light__git_ps1`'
+  if [[ "${_bdot_prompt_is_mingw}" == 1 ]]; then
+    # ブランチ名を PS1 に直接埋め込むと $(...) を含む名前が実行されるので、変数の参照として書く
+    light__git_ps1
+    git_part="${c_git}"'${_bdot_git_ps1}'
   elif executable __git_ps1; then
     git_part="${c_git}"'`__git_ps1 "(%s)"`'
   fi

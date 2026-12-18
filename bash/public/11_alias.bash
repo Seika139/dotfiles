@@ -117,14 +117,30 @@ if command -v gsed &>/dev/null; then
 fi
 
 # 2026.01.24 追記: brew でインストールした zoxide を使用
-if command -v zoxide &>/dev/null; then
-  eval "$(zoxide init bash)"
+if command -v zoxide &>/dev/null && _bdot_cache_init_script zoxide-init-hook-none zoxide init bash --hook none; then
+  # 標準のフックはプロンプトごとに cygpath を起動して遅いので、$PWD が変わったときだけ記録する
+  # shellcheck disable=SC1090,SC2154
+  source "${_bdot_cache_file}"
+  _bdot_zoxide_hook() {
+    local -r retval="$?"
+    if [[ "${_bdot_zoxide_oldpwd:-}" != "${PWD}" ]]; then
+      _bdot_zoxide_oldpwd="${PWD}"
+      [[ -o history ]] && command zoxide add -- "$(__zoxide_pwd)"
+    fi
+    return "${retval}"
+  }
+  if [[ "${PROMPT_COMMAND:-}" != *_bdot_zoxide_hook* ]]; then
+    PROMPT_COMMAND="${PROMPT_COMMAND:+${PROMPT_COMMAND%;};}_bdot_zoxide_hook"
+  fi
 fi
 
 # 補完設定: miseの補完を設定（シンプルな代替方法）
 alias m='mise run'
 if command -v mise &>/dev/null; then
-  eval "$(mise completion bash)"
+  if _bdot_cache_init_script mise-completion mise completion bash; then
+    # shellcheck disable=SC1090,SC2154
+    source "${_bdot_cache_file}"
+  fi
 
   # miseの基本的な補完（タスク名のみ）
   _mise_complete() {

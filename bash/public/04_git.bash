@@ -60,20 +60,13 @@ GIT_PS1_SHOWUPSTREAM=auto
 persist_windows_env_var() {
   local var_name="$1"
   local value="$2"
+  local inherited="$3"
   [[ -n "${value}" ]] || return 0
   [[ "${OSTYPE}" == msys* || "${OSTYPE}" == cygwin* ]] || return 0
+  # Windows のユーザー環境変数はシェル起動時に受け継いでいるので、PowerShell で読み直さずにその値と比べる
+  [[ "${inherited}" != "${value}" ]] || return 0
   command -v setx >/dev/null 2>&1 || return 0
-
-  local current=""
-  if command -v powershell.exe >/dev/null 2>&1; then
-    current="$(powershell.exe -NoLogo -NoProfile -Command "[Environment]::GetEnvironmentVariable('${var_name}','User')" 2>/dev/null | tr -d '\r')"
-  elif command -v pwsh >/dev/null 2>&1; then
-    current="$(pwsh -NoLogo -NoProfile -Command "[Environment]::GetEnvironmentVariable('${var_name}','User')" 2>/dev/null | tr -d '\r')"
-  fi
-
-  if [[ "${current}" != "${value}" ]]; then
-    setx "${var_name}" "${value}" >/dev/null 2>&1 || true
-  fi
+  setx "${var_name}" "${value}" >/dev/null 2>&1 || true
 }
 
 persist_macos_env_var() {
@@ -92,16 +85,27 @@ persist_macos_env_var() {
 
 set_git_user_env_var() {
   local var_name="$1"
-  local config_key="$2"
-  local value
-  value="$(git config "${config_key}" 2>/dev/null || echo "")"
+  local value="$2"
   [[ -n "${value}" ]] || return 0
 
+  local inherited="${!var_name:-}"
   export "${var_name}=${value}"
-  persist_windows_env_var "${var_name}" "${value}"
+  persist_windows_env_var "${var_name}" "${value}" "${inherited}"
   persist_macos_env_var "${var_name}" "${value}"
 }
 
-set_git_user_env_var "GIT_USER_NAME" "user.name"
-set_git_user_env_var "GIT_USER_EMAIL" "user.email"
-set_git_user_env_var "GIT_USER_SIGNINGKEY" "user.signingkey"
+# git の起動は遅いので、3 つの設定を 1 回の git config でまとめて読む
+# 同じキーが複数あるときは git config <key> と同じく最後の値を使う
+_bdot_git_user_name="" _bdot_git_user_email="" _bdot_git_user_signingkey=""
+while read -r _bdot_key _bdot_value; do
+  case "${_bdot_key}" in
+  user.name) _bdot_git_user_name="${_bdot_value}" ;;
+  user.email) _bdot_git_user_email="${_bdot_value}" ;;
+  user.signingkey) _bdot_git_user_signingkey="${_bdot_value}" ;;
+  esac
+done < <(git config --get-regexp '^user\.(name|email|signingkey)$' 2>/dev/null)
+
+set_git_user_env_var "GIT_USER_NAME" "${_bdot_git_user_name}"
+set_git_user_env_var "GIT_USER_EMAIL" "${_bdot_git_user_email}"
+set_git_user_env_var "GIT_USER_SIGNINGKEY" "${_bdot_git_user_signingkey}"
+unset _bdot_key _bdot_value _bdot_git_user_name _bdot_git_user_email _bdot_git_user_signingkey

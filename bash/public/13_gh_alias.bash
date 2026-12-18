@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 
 # GitHub CLI の補完を有効化する
-if command -v gh &>/dev/null; then
-  eval "$(gh completion -s bash)"
+if command -v gh &>/dev/null && _bdot_cache_init_script gh-completion gh completion -s bash; then
+  # shellcheck disable=SC1090,SC2154
+  source "${_bdot_cache_file}"
 fi
 
 # =============================================================================

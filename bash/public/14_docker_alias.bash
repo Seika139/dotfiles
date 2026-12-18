@@ -3,17 +3,12 @@
 # 補完設定: dockerの補完を設定
 alias d='docker'
 alias dc='docker compose'
-if command -v docker &>/dev/null; then
-  # 一時ファイルに補完スクリプトを保存して読み込む
-  # NOTE: WSL環境ではDocker Desktop未起動時にdockerスタブが警告をstdoutに出力し
-  #       exit code 1 を返すため、終了コードで成否を判定する
-  _docker_completion_tmp="/tmp/docker_completion_$$"
-  if docker completion bash >"$_docker_completion_tmp" 2>/dev/null; then
-    # shellcheck source=/dev/null
-    source "$_docker_completion_tmp"
-    complete -F __start_docker d dc
-  fi
-  rm -f "$_docker_completion_tmp"
+# NOTE: WSL環境ではDocker Desktop未起動時にdockerスタブが警告をstdoutに出力し
+#       exit code 1 を返すため、終了コードで成否を判定する（失敗時はキャッシュを作らない）
+if command -v docker &>/dev/null && _bdot_cache_init_script docker-completion docker completion bash; then
+  # shellcheck source=/dev/null disable=SC2154
+  source "${_bdot_cache_file}"
+  complete -F __start_docker d dc
 fi
 
 dps() {

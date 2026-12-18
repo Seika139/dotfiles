@@ -9,7 +9,8 @@ detect_os() {
     case "${OSTYPE}" in
     darwin*) echo "macos" ;;
     linux*) echo "linux" ;;
-    cygwin*) echo "cygwin" ;;
+    # bash 5.3 以降の Git Bash は OSTYPE=cygwin を返すため、Git Bash だけが設定する MSYSTEM で区別する
+    cygwin*) if [[ -n "${MSYSTEM:-}" ]]; then echo "mingw"; else echo "cygwin"; fi ;;
     msys*) echo "mingw" ;;
     *) echo "unknown" ;;
     esac

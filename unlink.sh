@@ -35,8 +35,9 @@ main() {
   )
 
   for file in "${linked_files[@]}"; do
-    abs_path=$(abs_path "${HOME}/${file}")
-    if [[ -L "${abs_path}" && $(readlink "${abs_path}") = *dotfiles* ]]; then
+    # 親ディレクトリがなければリンクもないので、何も表示せずに次へ進む
+    abs_path=$(abs_path "${HOME}/${file}" 2>/dev/null) || continue
+    if [[ -L "${abs_path}" && "$(readlink "${abs_path}")" == "${DOTFILES_ROOT}"/* ]]; then
       echo_yellow "Removing symlink: ${abs_path}"
       rm "${abs_path}"
     fi
@@ -94,8 +95,9 @@ main() {
       ".ssh/config.secret"
     )
     for file in "${ssh_linked_files[@]}"; do
-      abs_path=$(abs_path "${HOME}/${file}")
-      if [[ -L "${abs_path}" && $(readlink "${abs_path}") = *dotfiles* ]]; then
+      # 親ディレクトリがなければリンクもないので、何も表示せずに次へ進む
+      abs_path=$(abs_path "${HOME}/${file}" 2>/dev/null) || continue
+      if [[ -L "${abs_path}" && "$(readlink "${abs_path}")" == "${DOTFILES_ROOT}"/* ]]; then
         echo_yellow "Removing symlink: ${abs_path}"
         rm "${abs_path}"
       fi
@@ -111,8 +113,9 @@ main() {
     ".claude/commands"
   )
   for file in "${claude_linked_files[@]}"; do
-    abs_path=$(abs_path "${HOME}/${file}")
-    if [[ -L "${abs_path}" && $(readlink "${abs_path}") = *dotfiles* ]]; then
+    # 親ディレクトリがなければリンクもないので、何も表示せずに次へ進む
+    abs_path=$(abs_path "${HOME}/${file}" 2>/dev/null) || continue
+    if [[ -L "${abs_path}" && "$(readlink "${abs_path}")" == "${DOTFILES_ROOT}"/* ]]; then
       echo "Removing Claude symlink: ${abs_path}"
       rm "${abs_path}"
     fi
@@ -125,8 +128,9 @@ main() {
     ".codex/AGENTS.md"
   )
   for file in "${codex_linked_files[@]}"; do
-    abs_path=$(abs_path "${HOME}/${file}")
-    if [[ -L "${abs_path}" && $(readlink "${abs_path}") = *dotfiles* ]]; then
+    # 親ディレクトリがなければリンクもないので、何も表示せずに次へ進む
+    abs_path=$(abs_path "${HOME}/${file}" 2>/dev/null) || continue
+    if [[ -L "${abs_path}" && "$(readlink "${abs_path}")" == "${DOTFILES_ROOT}"/* ]]; then
       echo "Removing Codex symlink: ${abs_path}"
       rm "${abs_path}"
     fi

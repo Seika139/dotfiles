@@ -7,7 +7,13 @@
 
 # bash-completion の読み込み後に有効化し、既存の ~/.fzf.bash と重複させない。
 if [[ $- == *i* ]] && ! declare -F __fzf_select__ >/dev/null && command -v fzf >/dev/null 2>&1; then
-  eval "$(fzf --bash)"
+  # 他のファイルに依存しないよう、キャッシュ関数がない環境ではそのまま生成する
+  if declare -F _bdot_cache_init_script >/dev/null && _bdot_cache_init_script fzf-bash fzf --bash; then
+    # shellcheck disable=SC1090,SC2154
+    source "${_bdot_cache_file}"
+  else
+    eval "$(fzf --bash)"
+  fi
 fi
 
 # stdin が端末に接続されているかを判定する。

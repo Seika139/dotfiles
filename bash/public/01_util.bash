@@ -255,8 +255,37 @@ abs_path() {
     error "abs_path : requires only 1 argument"
     return 1
   fi
-  echo "$(
-    cd "$(dirname "$1")" || exit 1
-    pwd
-  )"/"$(basename "$1")"
+  # 親ディレクトリがなければ cd のエラーを標準エラー出力に出し、間違ったパスを返さずに失敗する
+  local dir
+  dir="$(CDPATH='' cd -- "$(dirname -- "$1")" && pwd)" || return 1
+  printf '%s/%s\n' "${dir}" "$(basename "$1")"
+}
+
+# 外部コマンドが出力するシェル初期化スクリプトを 1 日 1 回だけ生成し、キャッシュファイルのパスを _bdot_cache_file に入れる
+# 起動のたびに gh completion などのプロセスを起動しないためのもの。読み込みは呼び出し側で source する
+# （関数の中で source すると、読み込んだスクリプトの declare や local がこの関数のローカル変数になるため）
+# 使い方: _bdot_cache_init_script <キャッシュ名> <コマンド> [引数...] && source "${_bdot_cache_file}"
+# 今すぐ作り直したいときは ~/.cache/bdot を消す
+_bdot_cache_init_script() {
+  local name="$1"
+  shift
+  local dir="${XDG_CACHE_HOME:-${HOME}/.cache}/bdot"
+  local today
+  # printf の %(...)T は bash 4.2 以降の組み込み機能。macOS 標準の bash 3.2 では date を使う
+  printf -v today '%(%Y%m%d)T' -1 2>/dev/null || today="$(date +%Y%m%d)"
+  _bdot_cache_file="${dir}/${name}.${today}.bash"
+  [[ -s "${_bdot_cache_file}" ]] && return 0
+
+  [[ -d "${dir}" ]] || mkdir -p "${dir}" || return 1
+  local tmp="${_bdot_cache_file}.$$"
+  # 生成に失敗したとき（WSL で Docker Desktop が止まっている docker など）は、キャッシュを残さずに失敗を返す
+  if ! "$@" >"${tmp}" 2>/dev/null || [[ ! -s "${tmp}" ]]; then
+    rm -f "${tmp}"
+    return 1
+  fi
+  mv -f "${tmp}" "${_bdot_cache_file}"
+  local old
+  for old in "${dir}/${name}".*.bash; do
+    [[ "${old}" == "${_bdot_cache_file}" ]] || rm -f "${old}"
+  done
 }
