@@ -26,6 +26,7 @@ main() {
   linked_files=(
     ".bash_logout"
     ".bash_profile"
+    ".config/dagu/config.yaml"
     ".gitconfig"
     ".gitconfig.local"
     ".gitignore_global"
