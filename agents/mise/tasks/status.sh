@@ -146,7 +146,7 @@ fi
 list_actual() {
   local dir="$1"
   if [ -d "$dir" ]; then
-    find "$dir" -mindepth 1 -maxdepth 1 -not -name '.*' -exec basename {} \; 2>/dev/null | sort -u
+    find "$dir" -mindepth 1 -maxdepth 1 -not -name '.*' -exec basename -a {} + 2>/dev/null | sort -u
   fi
 }
 
@@ -166,7 +166,7 @@ list_actual_claude_skills() {
 list_actual_flat_md() {
   local dir="$1"
   if [ -d "$dir" ]; then
-    find "$dir" -mindepth 1 -maxdepth 1 -not -name '.*' -exec basename {} \; 2>/dev/null | sed 's/\.md$//' | sort -u
+    find "$dir" -mindepth 1 -maxdepth 1 -not -name '.*' -exec basename -a {} + 2>/dev/null | sed 's/\.md$//' | sort -u
   fi
 }
 
@@ -244,31 +244,46 @@ list_unmanaged_agent_files() {
 # agmsg installer が必ず置く `.agmsg` マーカー (固定名, cmd 名を変えても同じ) を持つ
 # ものは drift ではなく external として扱い、declared vs actual 比較から除外する。
 list_external_skills() {
-  local dir="$1" d
+  local dir="$1" d name
   [ -d "$dir" ] || return 0
   for d in "$dir"/*/; do
     [ -d "$d" ] || continue
+    name="${d%/}"
+    name="${name##*/}"
     # orca / twg は各 CLI が直接配備する peer tool (marker を持たないので名前で識別する)
-    case "$(basename "$d")" in
+    case "$name" in
     orca-* | orchestration | twg | twg-*)
-      basename "$d"
+      printf "%s\n" "$name"
       continue
       ;;
     esac
     if [ -e "${d}.agmsg" ]; then
-      basename "$d"
+      printf "%s\n" "$name"
     fi
   done | sort -u
 }
 
+# 空でない行の数を REPLY に入れる。$(...) で受け取るとサブシェルの起動が残り、Windows で遅くなる。
+count_lines() {
+  local line
+  REPLY=0
+  while IFS= read -r line; do
+    [ -z "$line" ] || REPLY=$((REPLY + 1))
+  done <<<"$1"
+}
+
 print_diff() {
   local label="$1" dir="$2" declared="$3" actual="$4" missing extra m_count e_count a_count d_count count_color
-  d_count="$(printf "%s" "$declared" | grep -c . || true)"
-  a_count="$(printf "%s" "$actual" | grep -c . || true)"
+  count_lines "$declared"
+  d_count=$REPLY
+  count_lines "$actual"
+  a_count=$REPLY
   missing="$(comm -23 <(printf "%s\n" "$declared") <(printf "%s\n" "$actual"))"
   extra="$(comm -13 <(printf "%s\n" "$declared") <(printf "%s\n" "$actual"))"
-  m_count="$(printf "%s" "$missing" | grep -c . || true)"
-  e_count="$(printf "%s" "$extra" | grep -c . || true)"
+  count_lines "$missing"
+  m_count=$REPLY
+  count_lines "$extra"
+  e_count=$REPLY
 
   printf "   %s (%s):\n" "$label" "$dir"
   if [ "$d_count" = "$a_count" ]; then
@@ -295,7 +310,8 @@ print_diff() {
 print_actual() {
   local label="$1" dir="$2" actual a_count
   actual="$(list_actual "$dir")"
-  a_count="$(printf "%s" "$actual" | grep -c . || true)"
+  count_lines "$actual"
+  a_count=$REPLY
   printf "   %s (%s):\n" "$label" "$dir"
   if [ "$a_count" = "0" ]; then
     printf "     \\033[2m(empty — APM は cross-tool 配備のみ)\\033[0m\n"

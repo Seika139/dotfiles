@@ -77,6 +77,7 @@ def _fetch_remote_apm_yml(owner: str, repo: str, git_ref: str | None) -> dict | 
     (呼び出し側でローカルキャッシュへフォールバックさせる)。
     """
     args = ["gh", "api", f"repos/{owner}/{repo}/contents/apm.yml", "--jq", ".content"]
+    args += ["--method", "GET"]  # -f を付けると既定が POST になり 404 で失敗する
     if git_ref:
         args += ["-f", f"ref={git_ref}"]
     try:
