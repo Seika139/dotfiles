@@ -10,6 +10,7 @@
 	quotepath = on
 	symlinks = true
 	editor = vim
+	longpaths = true
 [diff]
 	algorithm = histogram
 	relative = true
