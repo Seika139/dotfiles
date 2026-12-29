@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>YList Hotkeys</title>
+    <link rel="icon" href="icons/playing-32.png" />
+    <link rel="stylesheet" href="options.css" />
+    <script type="module" src="options.js"></script>
+  </head>
+  <body>
+    <header>
+      <h1>YList Hotkeys</h1>
+      <a class="button" href="https://www.tanukistar.com/ylist/" target="_blank" rel="noopener">サイトを開く</a>
+    </header>
+
+    <main>
+      <section aria-labelledby="keys-title">
+        <h2 id="keys-title">キー</h2>
+        <ul class="keys">
+          <li data-command="previous"><kbd></kbd>前の曲</li>
+          <li data-command="play-pause"><kbd></kbd>再生・一時停止</li>
+          <li data-command="next"><kbd></kbd>次の曲</li>
+          <li data-command="switch-playlist"><kbd></kbd>プレイリスト切り替え</li>
+        </ul>
+        <p>サイトを開いていないときは、キーを押すと自動で開きます。曲が始まらないときは、もう一度キーを押すか、サイトの再生ボタンをクリックしてください。他のアプリの操作中にも使うには、変更画面で「グローバル」を選びます。</p>
+        <button type="button" id="change-keys">キーを変更</button>
+      </section>
+
+      <section aria-labelledby="playlists-title">
+        <h2 id="playlists-title">プレイリスト</h2>
+        <p id="empty" hidden>まだ登録がありません。サイトの「バックアップ」で JSON を書き出し、ここに追加してください。</p>
+        <ol id="list"></ol>
+        <label class="drop">
+          <input type="file" id="files" accept=".json,application/json" multiple />
+          <strong>JSON を追加</strong>
+          <span>クリックして選ぶか、この画面にドロップします。ファイル名がプレイリスト名になります。</span>
+        </label>
+        <p id="status" role="status"></p>
+      </section>
+    </main>
+
+    <template id="row">
+      <li>
+        <span class="bars" role="img" aria-label="選択中"><i></i><i></i><i></i></span>
+        <span class="name"></span>
+        <span class="count"></span>
+        <button type="button">削除</button>
+      </li>
+    </template>
+  </body>
+</html>

@@ -1,0 +1,78 @@
+:root {
+  color-scheme: light dark;
+  --desk: light-dark(#e6ebf3, #1a2234);
+  --sheet: light-dark(#f8fafd, #232d43);
+  --ink: light-dark(#17223d, #e8eefb);
+  --soft: light-dark(#53607a, #a9b6d0);
+  --line: light-dark(#cbd4e3, #3a4763);
+  --blue: light-dark(#1f63d6, #6db4ff);
+  background: var(--desk);
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+/* 拡張機能のページでは Chrome が body の書体とサイズを変えるため、body に直接指定する */
+body {
+  max-width: 46rem;
+  margin: 0 auto;
+  padding: 3rem 1.5rem 5rem;
+  font: 1rem/1.7 "BIZ UDPGothic", "Hiragino Sans", sans-serif;
+  color: var(--ink);
+}
+header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+h1 { margin: 0; font-size: 1.75rem; line-height: 1.3; }
+h2 { margin: 0 0 1rem; font-size: 1.125rem; }
+section { margin-top: 3rem; }
+p { margin: 0 0 1rem; color: var(--soft); }
+ul, ol { margin: 0; padding: 0; list-style: none; }
+
+button, .button {
+  padding: 0.4rem 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--sheet);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.875rem;
+  text-decoration: none;
+  cursor: pointer;
+}
+button:hover, .button:hover { border-color: var(--blue); color: var(--blue); }
+:focus-visible, .drop:focus-within { outline: 3px solid var(--blue); outline-offset: 3px; }
+
+/* アイコンと同じ、厚みのある青いキー */
+.keys { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-bottom: 1.5rem; }
+.keys li { font-size: 0.875rem; text-align: center; }
+kbd {
+  display: grid;
+  place-items: center;
+  height: 5.5rem;
+  margin-bottom: 1.4rem;
+  padding: 0.5rem;
+  border-radius: 14px;
+  background: linear-gradient(150deg, #2f86e8, #2f6be6 48%, #5547ed);
+  box-shadow: inset 0 2px 0 #ffffff59, 0 12px 0 #20378f;
+  color: #fff;
+  font: 700 1.25rem/1.3 "BIZ UDPGothic", "Hiragino Sans", sans-serif;
+  overflow-wrap: anywhere;
+}
+kbd.unset { background: linear-gradient(150deg, #6c788b, #414c5d); box-shadow: inset 0 2px 0 #ffffff40, 0 12px 0 #252e3d; }
+
+#list li { display: flex; align-items: center; gap: 1rem; padding: 0.75rem 0; border-bottom: 1px solid var(--line); }
+.name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.count { color: var(--soft); font-size: 0.875rem; white-space: nowrap; }
+[aria-current] .name { font-weight: 700; }
+.bars { display: flex; align-items: flex-end; gap: 3px; width: 18px; height: 18px; visibility: hidden; }
+[aria-current] .bars { visibility: visible; }
+.bars i { width: 4px; height: 60%; border-radius: 2px; background: var(--blue); }
+.bars i:nth-child(2) { height: 100%; }
+.bars i:nth-child(3) { height: 75%; }
+
+.drop { display: block; margin: 1.5rem 0 1rem; padding: 1.25rem; border: 2px dashed var(--line); border-radius: 10px; cursor: pointer; }
+.drop:hover, .dragging .drop { border-color: var(--blue); background: var(--sheet); }
+.drop input { position: absolute; opacity: 0; pointer-events: none; }
+.drop strong { display: block; color: var(--blue); }
+.drop span { color: var(--soft); font-size: 0.875rem; }
+#status { white-space: pre-line; color: var(--ink); }
+
+@media (max-width: 36rem) { .keys { grid-template-columns: repeat(2, 1fr); } }
